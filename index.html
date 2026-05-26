@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Portfólio de Vídeos</title>
+    <style>
+        /* Estilos Gerais */
+        body {
+            margin: 0;
+            overflow: hidden; /* Esconde a barra de rolagem padrão */
+            background-color: #0f0f0f; /* Fundo escuro para destacar os vídeos */
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            perspective: 1200px; /* Cria a profundidade 3D */
+        }
+
+        /* O Carrossel Giratório */
+        .carousel {
+            position: relative;
+            width: 320px;
+            height: 180px;
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease-out; /* Suaviza o giro */
+        }
+
+        /* Cada Item (Thumbnail do Vídeo) */
+        .item {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #222;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border: 2px solid #444;
+            transition: border-color 0.3s, transform 0.3s;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            font-size: 1.2rem;
+            font-weight: bold;
+            user-select: none;
+        }
+
+        .item:hover {
+            border-color: #00ffcc; /* Cor de destaque ao passar o mouse */
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.5);
+        }
+
+        /* Janela de Vídeo (Modal) */
+        .modal {
+            display: none; /* Escondido por padrão */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .fechar-btn {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            font-size: 40px;
+            color: white;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .fechar-btn:hover {
+            color: #ff4444;
+        }
+
+        video {
+            max-width: 80%;
+            max-height: 80%;
+            border-radius: 8px;
+            outline: none;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Container do Carrossel 3D -->
+    <div class="carousel">
+        <!-- Adicione ou remova itens aqui. O data-video é o link do seu vídeo -->
+        <div class="item" data-video="https://www.w3schools.com/html/mov_bbb.mp4">Projeto 1</div>
+        <div class="item" data-video="https://www.w3schools.com/html/mov_bbb.mp4">Projeto 2</div>
+        <div class="item" data-video="https://www.w3schools.com/html/mov_bbb.mp4">Projeto 3</div>
+        <div class="item" data-video="https://www.w3schools.com/html/mov_bbb.mp4">Projeto 4</div>
+        <div class="item" data-video="https://www.w3schools.com/html/mov_bbb.mp4">Projeto 5</div>
+        <div class="item" data-video="https://www.w3schools.com/html/mov_bbb.mp4">Projeto 6</div>
+    </div>
+
+    <!-- Tela que abre para tocar o vídeo -->
+    <div class="modal" id="videoModal">
+        <span class="fechar-btn" id="fecharModal">&times;</span>
+        <video id="playerVideo" controls></video>
+    </div>
+
+    <script>
+        const carousel = document.querySelector('.carousel');
+        const items = document.querySelectorAll('.item');
+        const totalItems = items.length;
+        
+        // Distância dos itens até o centro do carrossel
+        const radius = 350; 
+
+        // Posiciona cada item em círculo formando o carrossel
+        items.forEach((item, index) => {
+            const angle = (360 / totalItems) * index;
+            item.style.transform = `rotateY(${angle}deg) translateZ(${radius}px)`;
+        });
+
+        // Lógica do Scroll do Mouse para girar
+        let currentRotation = 0;
+        window.addEventListener('wheel', (e) => {
+            // Aumenta ou diminui a rotação baseado na direção do scroll
+            currentRotation -= e.deltaY * 0.1; 
+            carousel.style.transform = `rotateY(${currentRotation}deg)`;
+        });
+
+        // Lógica para abrir os vídeos
+        const modal = document.getElementById('videoModal');
+        const playerVideo = document.getElementById('playerVideo');
+        const fecharModal = document.getElementById('fecharModal');
+
+        items.forEach(item => {
+            item.addEventListener('click', () => {
+                const videoSrc = item.getAttribute('data-video');
+                playerVideo.src = videoSrc;
+                modal.classList.add('active');
+                playerVideo.play();
+            });
+        });
+
+        // Lógica para fechar o vídeo
+        fecharModal.addEventListener('click', () => {
+            modal.classList.remove('active');
+            playerVideo.pause();
+            playerVideo.src = ''; // Limpa o vídeo para não gastar internet
+        });
+    </script>
+</body>
+</html>
